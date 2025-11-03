@@ -1,0 +1,99 @@
+{% extends 'layout.html' %}
+{% block title %}Share Record{% endblock %}
+{% block content %}
+
+<div class="container mt-5">
+    <h2 class="mb-4">Advanced Share Record</h2>
+    <div class="card p-3 mb-3">
+        <form method="post">
+            <div class="mb-2">
+                <label for="share_user">Insert Username(s):</label>
+                <select id="share_user" name="share_user[]" multiple="multiple" class="form-control"></select>
+            </div>
+            <div class="mb-2">
+                <label for="access_level">Access Level:</label>
+                <select id="access_level" name="access_level" class="form-control">
+                    <option value="read">Read</option>
+                    <option value="readwrite">Read/Write</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Share</button>
+            <a href="{{ url_for('hand_records') }}" class="btn btn-secondary">Back</a>
+        </form>
+    </div>
+
+    <link href="../static/css/select2.min.css" rel="stylesheet" />
+    <script src="../static/css/jquery-3.6.0.min.js"></script>
+    <script src="../static/css/select2.min.js"></script>
+
+    <script>
+    $(document).ready(function() {
+        $('#share_user').select2({
+            placeholder: '',
+            ajax: {
+                url: '{{ url_for("search_users") }}',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return { q: params.term };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data.map(function(user) {
+                            return { id: user.username, text: user.username };
+                        })
+                    };
+                },
+                cache: true
+            },
+            minimumInputLength: 1
+        });
+    });
+    </script>
+
+    <br>
+    <hr>
+    <br>
+
+    <h2 class="mb-4">Shared With</h2>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Access Level</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for uname, access, target_id in shared_users %}
+
+            <tr>
+            <td>{{ uname }}</td>
+            <td>
+                {% if access == "read" %}
+                <form action="{{ url_for('change_access', record_id=record[0], target_user_id=target_id, new_access='readwrite') }}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-primary">Change to Read/Write</button>
+                </form>
+                
+                {% elif access == "readwrite" %}
+
+                <form action="{{ url_for('change_access', record_id=record[0], target_user_id=target_id, new_access='read') }}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-warning">Change to Read Only</button>
+                </form>
+
+                {% endif %}
+            </td>
+            <td>
+                <form action="{{ url_for('unshare_record', record_id=record[0], target_user_id=target_id) }}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-sm btn-danger">Unshare</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">Not shared with anyone</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock %}

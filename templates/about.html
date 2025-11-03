@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container mt-4" style="max-width:800px;">
+    <div class="p-4 rounded shadow-lg" style="background:rgba(255,255,255,0.90);">
+        <h2>About The Hand Project</h2>
+        <p>
+            The Hand Project is an open‑source platform for secure password management and sharing, focused on privacy, robust access control, and a smooth user experience. Administrators and regular users can safely store and share credentials, leveraging modern technologies such as Python, Flask, PostgreSQL, and Bootstrap. This project was developed by Iman Homayouni in collaboration with artificial intelligence.
+        </p>
+        <p>
+            <b>Technology stack:</b> Python, Flask, PostgreSQL, Bootstrap.<br>
+            Role-based access control is managed via the <code>ADMIN_USERS</code> list in <code>config.py</code>. LDAP authentication is provided for integration with enterprise Active Directory systems.
+        </p>
+        <hr>
+        <h4>🏷️ Project Repository</h4>
+        <div class="mb-3">
+            <a href="https://gitlab.homayouni.info/homayouni/the-hand" target="_blank" class="btn btn-outline-primary">
+                GitLab: homayouni/the-hand
+            </a>
+        </div>
+        <hr>
+        <h4>📦 Installation & Setup</h4>
+        <ol>
+            <li>Clone the repository from GitLab.</li>
+            <li>Make sure <b>Python 3.8+</b> and <b>PostgreSQL</b> are installed.</li>
+            <li>
+                Run the setup script to install all prerequisites and configure the database:
+                <pre><code>chmod +x preper.sh
+./preper.sh
+</code></pre>
+            </li>
+            <li>
+                Edit <code>config.py</code> with your database and admin info.
+            </li>
+            <li>
+                Start the application:
+                <pre><code>python3 app.py</code></pre>
+                Then visit <b>http://127.0.0.1:8080</b> in your browser.
+            </li>
+        </ol>
+        <hr>
+        <small class="text-muted">
+            For details, see the README file in the project root.<br>
+            &copy; 2025 homayouni.info
+        </small>
+    </div>
+</div>
+{% endblock %}

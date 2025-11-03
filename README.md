@@ -1,93 +1,303 @@
-# the-hand
+# 🖐️ The Hand Project
 
+**The Hand Project** is a secure credential and record management platform written in **Python (Flask + PostgreSQL)**.  
+It supports **dual authentication modes** (Active Directory or Local Database) and includes user‑friendly utilities to manage users and records.
 
+---
 
-## Getting started
+## 🚀 Features
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- 🔐 **Dual Authentication Mode**
+  - `AD` — Authenticate via Active Directory (using `ldap3`)
+  - `LOCAL` — Authenticate via local user database
+- 👥 Role‑aware dashboard supporting:
+  - Admin view (see all records + owners)
+  - Standard user view (personal & shared records)
+- 🔄 **Auto AD synchronization** (every 30 s when `AUTH_MODE="AD"`)
+- 📄 CRUD for all hand records (`Title`, `URL`, `Username`, `Password`)
+- 🤝 Record sharing with access levels (`read` / `readwrite`)
+- 🧰 Local user admin utilities (`add_user.py`, `list_users.py`, `delete_user.py`)
+- 🧼 Graceful exit handling for CLI tools (`Ctrl+C` safe)
+- ⚙️ Centralized configuration via `config.py`
+- 🪶 Lightweight, portable deployment (no external queue or web server required)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 📁 Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/homayouni.iman/the-hand.git
-git branch -M main
-git push -uf origin main
+the-hand/
+│
+├── the-hand.py             # Main Flask application
+├── config.py               # Global configuration file
+├── templates/              # HTML templates (dashboard, login, etc.)
+├── static/                 # Static assets (CSS, JS, images)
+│
+├── sync_ad_users.py        # Syncs Active Directory users into local DB
+│
+├── add_user.py             # Adds local user accounts (plain password)
+├── list_users.py           # Lists existing local users
+├── delete_user.py          # Deletes specific or all local users
+│
+└── preper_db.sh            # Database schema initialization helper
 ```
 
-## Integrate with your tools
+---
 
-- [ ] [Set up project integrations](https://gitlab.com/homayouni.iman/the-hand/-/settings/integrations)
+## ⚙️ Configuration (`config.py`)
 
-## Collaborate with your team
+Below are the required variables in your `config.py` file:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```python
+# --------------------------------------------------------------------------------- #
+# Database variables
+DB_HOST = "localhost"
+DB_NAME = "the_hand"
+DB_USER = "postgres"
+DB_PASS = "123456"
 
-## Test and Deploy
+# --------------------------------------------------------------------------------- #
+# Active Directory variables
+AD_SERVER = "1.2.3.4"
+AD_PORT = 636
+AD_DOMAIN = "homayouni.info"
+AD_USERNAME = "Administrator"
+AD_PASSWORD = "123456"
+BASE_DN = "OU=the-hand,DC=homayoun,DC=info"
+AD_FILTER = "(objectClass=user)"
 
-Use the built-in continuous integration in GitLab.
+# --------------------------------------------------------------------------------- #
+# the-hand variables
+APP_SECRET_KEY = "mysecretkey"
+ADMIN_USERS = ["admin"]
+APP_HOST = "127.0.0.1"
+APP_PORT = "8080"
+APP_DEBUG = True
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# --------------------------------------------------------------------------------- #
+# set 'AD' to use active directory authentication method
+# set 'LOCAL' to use local postgres database as an authenticatio method
+AUTH_MODE = "LOCAL"
+```
 
-***
+---
 
-# Editing this README
+## 🧩 Installation
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### 1️⃣ Prerequisites
 
-## Suggestions for a good README
+- Linux Ubuntu 20.04 / 22.04 / 24.04 LTS  
+- Python 3.10+  
+- PostgreSQL
+- `apt-get install python3-psycopg2 ...` the dependencies [Use preper.sh]
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### 2️⃣ Create Database
 
-## Name
-Choose a self-explaining name for your project.
+```bash
+sudo -u postgres psql
+CREATE DATABASE the_hand;
+\q
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+If you have a setup script like `preper_db.sh`, simply run:
+```bash
+bash preper_db.sh
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### 3️⃣ Install Python Dependencies
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```bash
+apt-get install -y python3-psycopg2 python3-sql python3-flask python3-ldap3 python3-psycopg2
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+> If `gunicorn` will be used for production:
+```bash
+pip install gunicorn
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+---
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 🧠 Running the Application
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### 🔹 Development Mode
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```bash
+python3 the-hand.py
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+The app will start at:  
+`http://localhost:8080` (or configured via `APP_HOST` / `APP_PORT`)
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### 🔹 Production (Systemd)
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Create a service file `/etc/systemd/system/the-hand.service`:
 
-## License
-For open source projects, say how it is licensed.
+```ini
+[Unit]
+Description=The Hand Project
+After=network.target postgresql.service
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+[Service]
+WorkingDirectory=/opt/the-hand
+ExecStart=/usr/bin/python3 /opt/the-hand/the-hand.py
+Restart=always
+RestartSec=5
+TimeoutStartSec=10
+User=root
+Group=root
+Environment="PYTHONUNBUFFERED=1"
+Environment="FLASK_ENV=production"
+Environment="APP_CONFIG=/opt/the-hand/config.py"
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then enable and run:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable the-hand.service
+sudo systemctl start the-hand.service
+```
+
+Check status and logs:
+```bash
+sudo systemctl status the-hand.service
+journalctl -u the-hand.service -f
+```
+
+---
+
+## 🔧 Utility Scripts
+
+`the-hand.py` manages the web application (authentication, record CRUD, sharing).  
+The following utilities are for local user management:
+
+---
+
+### 🧩 `add_user.py`
+
+Create a new **local** user interactively.
+
+```bash
+python3 add_user.py
+```
+
+**Features:**
+- Prompts for username, password and confirmation.
+- Password stored **as plaintext** (for LOCAL mode only).
+- Safe exit on `Ctrl+C`.
+
+---
+
+### 📋 `list_users.py`
+
+List all existing users and their passwords.
+
+```bash
+python3 list_users.py
+```
+
+**Output Example:**
+```
+=== Local Users List ===
+👤 testuser
+   🔑 mypassword
+```
+
+---
+
+### ❌ `delete_user.py`
+
+Delete a single user or all users interactively.
+
+```bash
+python3 delete_user.py
+```
+
+**Options:**
+1. Delete all users  
+2. Delete by username  
+
+All prompts are text‑based and support clean exits using `Ctrl+C`.
+
+---
+
+### 🔄 `sync_ad_users.py`
+
+Used **only** when `AUTH_MODE = "AD"`.  
+Automatically imports and updates users from Active Directory every 30 seconds.
+
+Can also be run manually:
+
+```bash
+python3 sync_ad_users.py
+```
+
+**Behavior:**
+- Connects securely (LDAPS) to the configured AD server.
+- Retrieves all `user` objects.
+- Inserts non‑existing users into the local `users` table with a random 16‑character password.
+- Skips execution automatically if `AUTH_MODE` is not "AD".
+
+---
+
+## 🖥️ Authentication Flow
+
+| Mode | Description | Source |
+|------|--------------|--------|
+| LOCAL | Username/password checked in local Postgres table | `users` table |
+| AD | Username/password checked against AD server | LDAP bind |
+
+If AD mode is enabled, a background sync thread keeps user data up‑to‑date.
+
+---
+
+## 🧱 Database Schema (Simplified)
+
+| Table | Purpose | Key Fields |
+|--------|----------|------------|
+| `users` | User credentials | `id`, `username`, `password` |
+| `hand_data` | Stored password/record items | `id`, `user_id`, `hand_title`, `hand_url`, `hand_username`, `hand_password` |
+| `hand_shares` | Sharing relationships | `hand_id`, `owner_id`, `shared_with_id`, `access_level` |
+
+---
+
+## 🧠 Developer Notes
+
+- To switch between **AD** and **LOCAL** modes, simply edit:
+  ```python
+  AUTH_MODE = "AD"  # or "LOCAL"
+  ```
+- AD synchronization thread starts **only** if mode = "AD".
+- All CLI utilities are safe to interrupt (`Ctrl+C` will exit gracefully).
+- Dashboard templates adapt automatically to admin/non‑admin users.
+- Plaintext passwords are used intentionally for local setups (security‑isolated).
+
+---
+
+## 🧾 License
+
+The Hand Project is licensed under the GNU General Public License v3.0 (GPL‑3.0).
+
+You are free to use, modify, and distribute this software, provided that:
+- All redistributions must include the same license and attribution.
+- Any derivative work must be released under GPL‑3.0 as well.
+- There is no warranty; this software is provided “as is”.
+
+For full license terms, see: [https://www.gnu.org/licenses/gpl-3.0.txt](https://www.gnu.org/licenses/gpl-3.0.txt)
+
+---
+
+## 💡 Author Notes
+This script is part of the **Homayouni.info Infrastructure Toolkit**, a collection of deployment and observability automation utilities designed for reliability and minimal user intervention.
+
+---
+
+## Credits
+- **Developed and maintained** – *Iman Homayouni*  
+- **Documentation** – *ChatGPT (OpenAI)*  
+© 2025 Homayouni.info

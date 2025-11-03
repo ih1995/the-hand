@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .hero-section {
+        position: relative;
+        background: url("{{ url_for('static', filename='images/' ~ image_filename) }}") center center/cover no-repeat;
+        height: 100vh;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: white;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        top: 0; left: 0;
+        height: 100%;
+        width: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-section .container, 
+    .hero-section .container-fluid {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+</style>
+
+<div class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-content container-fluid">
+        <div class="text-white" style="background-color: rgba(0,0,0,0.5); padding: 30px; border-radius: 5px;">
+            <h2 class="mb-3">Welcome to The Hand project</h2>
+            <h3 class="mb-3">سامانه‌ی مدیریت و اشتراک گذاری کلمات عبور</h3>
+            <p>
+                A secure platform for managing and sharing passwords with role‑based access control.
+            </p>
+        </div>
+        <div>
+            <p></p>
+        </div>
+        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+            <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg px-4">
+                <i class="bi bi-gear-fill me-2"></i> About This Project
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-4 gap-3">
+                <i class="bi bi-key-fill me-2"></i> User Area
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'layout.html' %}
+{% block title %}Add Record{% endblock %}
+{% block content %}
+
+<div class="container mt-5">
+  <h2 class="mb-4">Add New Record</h2>
+  <form method="post">
+
+    <div class="mb-3">
+      <label class="form-label">Title</label>
+      <input type="text" name="hand_title" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">URL</label>
+      <input type="text" name="hand_url" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Username</label>
+      <input type="text" name="hand_username" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Password</label>
+      <div class="input-group">
+        <input type="text" id="hand_password" name="hand_password" class="form-control" required>
+        <button type="button" class="btn btn-secondary" onclick="generatePassword()">Generate</button>
+      </div>
+      
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a href="{{ url_for('hand_records') }}" class="btn btn-secondary">Back</a>
+
+  </form>
+
+  <script>
+    function generatePassword() {
+        const length = 12;
+        const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+        const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const numbers = '0123456789';
+        const symbols = '#@*&%!';
+    
+        const allChars = lowercase + uppercase + numbers + symbols;
+    
+        let password = '';
+        const array = new Uint32Array(length);
+        window.crypto.getRandomValues(array);
+        for (let i = 0; i < length; i++) {
+            password += allChars[array[i] % allChars.length];
+        }
+        document.getElementById('hand_password').value = password;
+    }
+  </script>
+</div>
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends 'layout.html' %}
+{% block title %}PMS Records{% endblock %}
+{% block content %}
+
+<style>
+    .select-col {
+        width: 40px;
+        text-align: center;
+        vertical-align: middle;
+    }
+    .select-col input[type="checkbox"] {
+        margin: 0 auto;
+        display: block;
+    }
+</style>
+
+<div class="container mt-5">
+
+    {% if admin_mode %}
+    <div class="alert alert-warning" role="alert">
+        You are logged in with <strong>Admin</strong> privileges.
+    </div>
+    {% endif %}
+
+    <h2>{{ session.username }} Records</h2>
+
+    <div class="mb-3 d-flex gap-2">
+        <a href="{{ url_for('add_record') }}" class="btn btn-primary">
+            Add New Record
+        </a>
+        <a href="{{ url_for('hand_records') }}" class="btn btn-secondary">
+            Refresh
+        </a>
+    </div>
+
+    {% if success %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
+        {{ success }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('bulk_action') }}" onsubmit="return validateQuickActionForm();">
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="select-all"></th>
+                    {% if admin_mode %}
+                        <th>Owner</th>
+                    {% endif %}
+                    <th>Title</th>
+                    <th>URL</th>
+                    <th>Username</th>
+                    <th>Password</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for id, owner, title, url, uname, pwd in myrecords %}
+                    <tr>
+                        <td><input type="checkbox" name="record_ids" value="{{ id }}"></td>
+                            {% if admin_mode %}
+                        <td>{{ owner }}</td>
+                            {% endif %}
+                        <td>{{ title }}</td>
+                        <td>{{ url }}</td>
+                        <td>{{ uname }}</td>
+                        <td>
+                        <span id="pass-{{ id }}">********</span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('edit_record', record_id=id) }}" class="btn btn-sm btn-primary">Edit</a>
+                            <a href="{{ url_for('share_record', record_id=id) }}" class="btn btn-sm btn-info">Advanced Share</a>
+                            <button type="button" class="btn btn-sm btn-secondary"
+                            onclick="togglePass('pass-{{ id }}', '{{ pwd }}')">View Password</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="card p-3 mb-3">
+            <div class="mb-2">
+                <label for="quickshare_username">Insert Username(s):</label>
+                <select id="quickshare_username" name="quickshare_username[]" multiple="multiple" class="form-control"></select>
+            </div>
+            <div class="mb-2">
+                <label for="quickshare_access">Access Level:</label>
+                <select id="quickshare_access" name="quickshare_access" class="form-control">
+                    <option value="read">Read</option>
+                    <option value="readwrite">Read/Write</option>
+                </select>
+            </div>
+            <div>
+                <button type="submit" name="action" value="delete" class="btn btn-danger">Quick Delete Selected</button>
+                <button type="submit" name="action" value="unshare" class="btn btn-warning">Quick Unshare Selected</button>
+                <button type="submit" name="action" value="quickshare" class="btn btn-success">Quick Share Selected</button>
+            </div>
+        </div>
+    </form>
+
+    {% if not admin_mode %}
+
+        <hr>
+        <h2>Shared With {{ session.username }}</h2>
+
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Owner</th>
+                    <th>Title</th>
+                    <th>URL</th>
+                    <th>Username</th>
+                    <th>Password</th>
+                    <th>Access</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for id,title,url,uname,pwd,owner,access in shared %}
+                <tr>
+                    <td>{{ owner }}</td>
+                    <td>{{ title }}</td>
+                    <td>{{ url }}</td>
+                    <td>{{ uname }}</td>
+                    <td>
+                    <span id="spass-{{ id }}">********</span>
+                    </td>
+                    <td>
+                        {% if access == "readwrite" %}
+                            <a href="{{ url_for('edit_record', record_id=id) }}" class="btn btn-sm btn-primary">Edit</a>
+
+                        {% endif %}
+
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="togglePass('spass-{{ id }}', '{{ pwd }}')">View Password</button>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <link href="../static/css/select2.min.css" rel="stylesheet" />
+    <script src="../static/css/jquery-3.6.0.min.js"></script>
+    <script src="../static/css/select2.min.js"></script>
+
+    <script>
+
+    $(document).ready(function() {
+        $('#quickshare_username').select2({
+            placeholder: '',
+            ajax: {
+                url: '{{ url_for("search_users") }}',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return { q: params.term };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data.map(function(user) {
+                            return { id: user.id, text: user.username };
+                        })
+                    };
+                },
+                cache: true
+            },
+            minimumInputLength: 1
+        });
+    });
+
+    function togglePass(elementId, password) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        if (el.innerText === '********') {
+            el.innerText = password;
+        } else {
+            el.innerText = '********';
+        }
+    }
+
+    document.getElementById('select-all').addEventListener('change', function() {
+        document.querySelectorAll('input[name="record_ids"]').forEach(function(checkbox) {
+            checkbox.checked = document.getElementById('select-all').checked;
+        });
+    });
+
+    function validateQuickActionForm() {
+        const clickedButton = document.activeElement;
+        const action = clickedButton ? clickedButton.value : null;
+
+        const usernameSelect = document.getElementById("quickshare_username");
+        const selectedUserCount = usernameSelect ? usernameSelect.selectedOptions.length : 0;
+
+        if ((action === "quickshare" || action === "unshare") && selectedUserCount === 0) {
+            alert("Please select at least one username before performing this action.");
+            return false;
+        }
+
+        const checkboxes = document.querySelectorAll('input[name="record_ids"]:checked');
+        if (checkboxes.length === 0) {
+            alert("Please select at least one record before performing bulk actions.");
+            return false;
+        }
+        return true;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const deleteBtn = document.querySelector('button[name="action"][value="delete"]');
+        if (deleteBtn) {
+            deleteBtn.addEventListener("click", function(event) {
+                const confirmed = confirm("Are you sure you want to delete the selected records? (It will delete this record for you)");
+                if (!confirmed) {
+                    event.preventDefault();
+                }
+            });
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const successAlert = document.getElementById("success-alert");
+        if (successAlert) {
+            setTimeout(() => {
+                successAlert.classList.remove("show"); 
+                successAlert.classList.add("hide"); 
+                setTimeout(() => {
+                    successAlert.remove();
+                }, 500);
+            }, 4000);
+        }
+    });
+
+    </script>
+</div>
+{% endblock %}

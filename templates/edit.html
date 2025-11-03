@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="container mt-5">
+    <h2 class="mb-4">Edit Record</h2>
+
+    {% if success %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
+        {{ success }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <form method="post" class="mb-4">
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="hand_title" value="{{ record[2] }}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">URL</label>
+            <input type="text" name="hand_url" value="{{ record[3] }}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" name="hand_username" value="{{ record[4] }}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="text" name="hand_password" value="{{ record[5] }}" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('hand_records') }}" class="btn btn-secondary">Back</a>
+    </form>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const successAlert = document.getElementById("success-alert");
+            if (successAlert) {
+                setTimeout(() => {
+                    successAlert.classList.remove("show"); 
+                    successAlert.classList.add("hide"); 
+                    setTimeout(() => {
+                        successAlert.remove();
+                    }, 500);
+                }, 4000);
+            }
+        });
+    </script>
+</div>
+
+{% endblock %}

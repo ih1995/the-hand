@@ -1,0 +1,33 @@
+{% extends 'layout.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+
+<div class="container d-flex justify-content-center align-items-center" style="height: 80vh;">
+    <div class="card shadow p-4" style="min-width: 350px;">
+        <h2 class="mb-4 text-center">User Area</h2>
+
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" name="username" placeholder="Username" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Login</button>
+
+        </form>
+
+        <div style="margin-top: 15px;">
+            <a href="{{ url_for('index') }}" class="btn btn-secondary w-100">Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

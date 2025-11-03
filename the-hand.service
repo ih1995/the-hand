@@ -1,0 +1,20 @@
+[Unit]
+Description=The Hand Project
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/the-hand
+ExecStart=/usr/bin/python3 /opt/the-hand/the-hand.py
+Restart=always
+RestartSec=5
+TimeoutStartSec=10
+User=root
+Group=root
+Environment="PYTHONUNBUFFERED=1"
+Environment="FLASK_ENV=production"
+Environment="APP_CONFIG=/opt/the-hand/config.py"
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
